@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Road Live</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111315'/%3E%3Cpath d='M26 12h12l14 40H12z' fill='%23e8b04a'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#111315;color:#ededed;font:20px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:600 20px system-ui,Roboto,sans-serif;color:#ededed;background:#1b1e21;border:2px solid #33383d;border-radius:14px;min-height:60px;padding:0 14px;cursor:pointer}
+button.on{background:#e8b04a;border-color:#e8b04a;color:#111315}
+[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template-rows:64px minmax(0,1fr)}
+#top{display:flex;align-items:center;gap:16px;padding:0 18px;border-bottom:1px solid #22262a}
+#top b{font-size:22px}#where{color:#9aa0a6;flex:1;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#place{min-height:46px;font-size:17px}#clock{font-weight:600}
+#main{display:grid;grid-template-columns:56% 44%;min-height:0}
+#map{position:relative;min-height:0}#map iframe{width:100%;height:100%;border:0;display:block}
+#side{display:flex;flex-direction:column;min-height:0;padding:12px 14px 0;gap:10px;border-left:1px solid #22262a}
+.row{display:flex;gap:10px}.row button{flex:1}
+.tabs button{min-height:66px;font-size:22px}.tabs .bad{color:#ff7b72}.tabs .on.bad{color:#8f1d16}
+#list{flex:1;overflow:auto;min-height:0;padding-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cam{position:relative;aspect-ratio:16/10;padding:0;overflow:hidden;border:0;background:#1b1e21;text-align:left}
+.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.lab{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 7px;background:linear-gradient(transparent,rgba(0,0,0,.9));font-size:16px;font-weight:500}
+.lab b,.gold{color:#e8b04a}
+.ev{background:#1b1e21;border-radius:12px;padding:12px 14px;margin-bottom:10px;border-left:6px solid #5f6b75}
+.ev.MAJOR{border-left-color:#e5534b}.ev div{color:#c4c8cc;font-size:17px;margin-top:4px}
+.empty{color:#9aa0a6;padding:20px 4px}
+.over{position:fixed;inset:0;background:#0b0c0d;z-index:5;display:flex;flex-direction:column;padding:16px;gap:12px}
+#big{flex:1;min-height:0;width:100%;object-fit:contain}#bigt{font-size:22px}
+#pick{align-items:center;justify-content:center;text-align:center;gap:22px}
+#pick h1{margin:0;font-size:32px}#pick p{margin:0;color:#9aa0a6;max-width:680px}
+#places{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(900px,100%)}
+@media(max-width:800px){#main{grid-template-columns:1fr;grid-template-rows:38% 62%}#side{border-left:0}#places{grid-template-columns:1fr 1fr}.row button{font-size:16px;padding:0 6px}#top{gap:10px;padding:0 12px}}
+.wait{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;color:#9aa0a6;font-size:24px;padding:40px}
+#pair{display:flex;gap:12px}#code{font:600 26px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;width:300px;height:64px;text-align:center;border-radius:14px;border:2px solid #33383d;background:#1b1e21;color:#fff}
+#err{color:#ff7b72;min-height:26px}
+</style></head><body>
+<div id="app">
+ <div id="top"><b>Road Live</b><span id="where">Finding your location…</span><button id="place">Change place</button><span id="clock"></span></div>
+ <div id="main"><div id="map"><div class="wait" id="wait"></div></div>
+  <div id="side">
+   <div class="row tabs"><button id="tc">Cameras</button><button id="te">Reports</button></div>
+   <div class="row" id="roads"><button data-h="">Nearby</button><button data-h="1">Hwy 1</button><button data-h="7">Hwy 7</button><button data-h="10">Hwy 10</button></div>
+   <div id="list"><div class="empty">Loading DriveBC…</div></div>
+  </div></div>
+</div>
+<div class="over" id="full" hidden><div id="bigt"></div><img id="big" alt=""><div class="row"><button id="prev">Previous</button><button id="close">Close</button><button id="next">Next</button></div></div>
+<div class="over" id="pick" hidden><h1>Follow your phone</h1><p>Open Road Live on your phone, press Start, and type the code it shows.</p>
+<form id="pair"><input id="code" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" aria-label="Code from your phone"><button class="on">Follow</button></form><div id="err"></div>
+<p>Or show one place</p><div id="places"></div><button id="back">Close</button></div>
+<script>
+'use strict';
+var CAMS='https://catalogue.data.gov.bc.ca/dataset/6b39a910-6c77-476f-ac96-7b4f18849b1c/resource/a9d52d85-8402-4ce7-b2ac-a2779837c48a/download/webcams.csv';
+var EVENTS='https://api.open511.gov.bc.ca/events?format=json&status=ACTIVE&limit=500';
+var PLACES=[['Mission',49.1337,-122.3112],['Abbotsford',49.0504,-122.3045],['Langley',49.1044,-122.6604],['Surrey',49.1913,-122.8490],['Maple Ridge',49.2193,-122.5984],['Vancouver',49.2609,-123.1139],['Chilliwack',49.1579,-121.9515],['Hope',49.3858,-121.4419]];
+var $=function(i){return document.getElementById(i)};
+var RELAYS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+var links=[],secret=null,phoneAt=0,phoneT=0,kmh=null,all=[],events=null,camErr=false,pos=null,manual=null,mapAt=null,drawnAt=null,heading=null,trail=null,shown=[],big=0;
+function load(k){try{return localStorage.getItem('rl.'+k)}catch(e){return null}}
+function save(k,v){try{localStorage.setItem('rl.'+k,v)}catch(e){}}
+var tab=load('tab')||'c',hwy=load('hwy')||'';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function km(a,b,c,d){var r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2);return 12742*Math.asin(Math.min(1,Math.sqrt(x*x+Math.cos(a*r)*Math.cos(c*r)*y*y)))}
+function bearing(a,b,c,d){var r=Math.PI/180,y=Math.sin((d-b)*r)*Math.cos(c*r),x=Math.cos(a*r)*Math.sin(c*r)-Math.sin(a*r)*Math.cos(c*r)*Math.cos((d-b)*r);return (Math.atan2(y,x)/r+360)%360}
+function dist(k){return (k<10?k.toFixed(1):Math.round(k))+' km'}
+function ahead(lat,lon){if(heading===null||manual)return false;var d=Math.abs(bearing(pos.lat,pos.lon,lat,lon)-heading);return Math.min(d,360-d)<=70}
+function onRoad(h){return !hwy||new RegExp('^(highway |hwy )?'+hwy+'(?![0-9])','i').test(String(h).trim())}
+function get(u,ok,bad){var x=new XMLHttpRequest();x.open('GET',u);x.timeout=30000;x.onload=function(){if(x.status!==200)return bad();var r;try{r=ok(x.responseText)}catch(e){bad()}};x.onerror=x.ontimeout=bad;x.send()}
+function csv(t){var rows=[],row=[],f='',q=false;for(var i=0;i<t.length;i++){var c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}
+ if(f||row.length){row.push(f);rows.push(row)}return rows}
+function readCams(t){var r=csv(t.replace(/^\uFEFF/,'')),h=r[0],ix=function(n){return h.indexOf(n)};var a=ix('id'),n=ix('camName'),w=ix('highway_number'),la=ix('latitude'),lo=ix('longitude'),im=ix('links_imageURL');
+ var out=r.slice(1).map(function(x){return {id:x[a],name:x[n],hwy:x[w],lat:+x[la],lon:+x[lo],img:x[im]}}).filter(function(c){return c.id&&c.lat&&c.lon&&/^https:\/\/(www\.)?drivebc\.ca\//.test(c.img)});
+ if(!out.length)throw 0;all=out}
+function loadCams(){var s=load('cams');if(s&&!all.length)try{all=JSON.parse(s)}catch(e){}
+ get(CAMS,function(t){readCams(t);camErr=false;save('cams',JSON.stringify(all));draw()},function(){camErr=true;draw();setTimeout(loadCams,60000)})}
+function loadEvents(){get(EVENTS,function(t){events=JSON.parse(t).events;draw()},function(){if(!events)events=false;draw()})}
+function toLine(g){if(!g||!g.coordinates)return null;var p=g.type==='Point'?[g.coordinates]:g.type==='MultiLineString'?[].concat.apply([],g.coordinates):g.type==='LineString'?g.coordinates:[];var b=null;
+ p.forEach(function(q){var d=km(pos.lat,pos.lon,q[1],q[0]);if(!b||d<b.km)b={km:d,lat:q[1],lon:q[0]}});return b}
+function nearCams(){return all.filter(function(c){return onRoad(c.hwy)}).map(function(c){return {c:c,km:km(pos.lat,pos.lon,c.lat,c.lon),a:ahead(c.lat,c.lon)}}).filter(function(c){return c.km<=60}).sort(function(x,y){return (y.a-x.a)||(x.km-y.km)}).slice(0,8)}
+function nearEvents(){return (events||[]).filter(function(e){return onRoad(((e.roads||[])[0]||{}).name)}).map(function(e){var b=toLine(e.geography);return b&&{e:e,km:b.km,a:ahead(b.lat,b.lon)}}).filter(function(e){return e&&e.km<=50}).sort(function(x,y){return ((y.e.severity==='MAJOR')-(x.e.severity==='MAJOR'))||(y.a-x.a)||(x.km-y.km)}).slice(0,15)}
+function draw(){if(!pos)return;drawnAt=pos;var cs=nearCams(),es=nearEvents(),on=hwy?' on Highway '+esc(hwy):'';
+ $('tc').textContent='Cameras '+cs.length;$('te').textContent='Reports '+es.length;
+ $('tc').className=tab==='c'?'on':'';$('te').className=(tab==='e'?'on':'')+(es.some(function(x){return x.e.severity==='MAJOR'})?' bad':'');
+ Array.prototype.forEach.call($('roads').children,function(b){b.className=b.getAttribute('data-h')===hwy?'on':''});
+ var L=$('list');
+ if(tab==='c'){shown=cs;var n=Math.floor(Date.now()/60000);
+  L.innerHTML=cs.length?'<div class="grid">'+cs.map(function(x,i){return '<button class="cam" data-i="'+i+'"><img alt="" src="'+esc(x.c.img)+'?t='+n+'"><span class="lab"><b>'+dist(x.km)+(x.a?' ahead':'')+'</b> · '+esc(x.c.name)+'</span></button>'}).join('')+'</div>'
+  :'<div class="empty">'+(all.length?'No cameras within 60 km'+on+'.':camErr?'DriveBC can\'t be reached. Trying again in a minute.':'Loading cameras…')+'</div>'}
+ else L.innerHTML=es.length?es.map(function(x){var t=String(x.e.event_type||'').replace(/_/g,' ').toLowerCase();return '<div class="ev '+(x.e.severity==='MAJOR'?'MAJOR':'')+'"><b>'+esc(t.charAt(0).toUpperCase()+t.slice(1))+' · '+esc(((x.e.roads||[])[0]||{}).name)+' · <span class="gold">'+dist(x.km)+(x.a?' ahead':'')+'</span></b><div>'+esc(x.e.description)+'</div></div>'}).join('')
+  :'<div class="empty">'+(events===null?'Loading reports…':events===false?'DriveBC can\'t be reached. Trying again shortly.':'DriveBC has no reports within 50 km'+on+'.')+'</div>'}
+function map(){if(mapAt&&km(mapAt.lat,mapAt.lon,pos.lat,pos.lon)<1)return;mapAt=pos;$('map').innerHTML='<iframe title="Waze live map" src="https://embed.waze.com/iframe?zoom=14&lat='+pos.lat.toFixed(5)+'&lon='+pos.lon.toFixed(5)+'&pin=1"></iframe>'}
+function moved(){map();if(!drawnAt||km(drawnAt.lat,drawnAt.lon,pos.lat,pos.lon)>=1)draw()}
+/* ---- following the phone: it publishes encrypted locations, this page decrypts them ---- */
+function clean(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+async function unlock(code){var e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(code),'PBKDF2',false,['deriveBits']);
+ var b=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.encode('roadlive/v1'),iterations:200000},k,384));
+ return {topic:'rl1/'+Array.from(b.slice(0,16)).map(function(x){return x.toString(16).padStart(2,'0')}).join(''),key:await crypto.subtle.importKey('raw',b.slice(16),'AES-GCM',false,['encrypt','decrypt'])}}
+async function seal(s,o){var iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},s.key,new TextEncoder().encode(JSON.stringify(o)))),r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return r}
+async function unseal(s,b){return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},s.key,b.slice(12))))}
+function str(s){var u=new TextEncoder().encode(s);return [u.length>>8,u.length&255].concat(Array.from(u))}
+function packet(t,b){var n=b.length,h=[t];do{var d=n&127;n>>=7;h.push(n?d|128:d)}while(n);return new Uint8Array(h.concat(b))}
+function Link(url,s){var me=this,w,buf=[],last=0,wait=2000,dead=false,timer;me.up=false;
+ function go(){if(dead)return;buf=[];last=Date.now();try{w=new WebSocket(url,'mqtt')}catch(e){return again()}w.binaryType='arraybuffer';
+  w.onopen=function(){var id='';crypto.getRandomValues(new Uint8Array(9)).forEach(function(x){id+=x.toString(16).padStart(2,'0')});w.send(packet(0x10,str('MQTT').concat([4,2,0,60],str('rl'+id))))};
+  w.onmessage=function(m){last=Date.now();buf=buf.concat(Array.from(new Uint8Array(m.data)));read()};w.onclose=again}
+ function again(){me.up=false;if(dead)return;clearTimeout(timer);timer=setTimeout(go,wait);wait=Math.min(30000,wait*2)}
+ function read(){for(;;){if(buf.length<2)return;var n=0,sh=0,i=1,d;do{if(i>=buf.length)return;d=buf[i++];n|=(d&127)<<sh;sh+=7}while(d&128&&sh<28);
+  if(n>65536){w.close();return}if(buf.length<i+n)return;var t=buf[0],p=buf.slice(i,i+n);buf=buf.slice(i+n);
+  if(t>>4===2){if(p[1]!==0){w.close();return}me.up=true;wait=2000;w.send(packet(0x82,[0,1].concat(str(s.topic),[0])));hello()}
+  else if(t>>4===3){var k=2+(p[0]<<8|p[1])+(t&6?2:0);heard(s,new Uint8Array(p.slice(k)))}}}
+ me.send=function(b){if(me.up&&w.readyState===1)w.send(packet(0x30,str(s.topic+'/car').concat(Array.from(b))))};
+ me.beat=function(){if(Date.now()-last>70000){try{w.close()}catch(e){}if(w&&w.readyState>1)return;last=Date.now()}else if(me.up&&w.readyState===1)w.send(new Uint8Array([0xC0,0]))};
+ me.end=function(){dead=true;clearTimeout(timer);try{w.close()}catch(e){}};go()}
+/* Tells the phone this page is open, so it sends often and shows "connected" only when that's true. */
+function hello(){if(secret&&!manual)seal(secret,{seen:Date.now()}).then(function(b){links.forEach(function(l){l.send(b)})})}
+function heard(s,b){if(s!==secret)return;if(!b.length){phoneAt=0;status();return}
+ unseal(s,b).then(function(o){if(s!==secret||typeof o.lat!=='number'||typeof o.lon!=='number'||typeof o.t!=='number'||o.t<phoneT)return;phoneT=o.t;phoneAt=o.t;kmh=typeof o.kmh==='number'?o.kmh:null;if(manual)return;
+  pos={lat:o.lat,lon:o.lon};if(!trail)trail=pos;
+  if(kmh>=10&&typeof o.dir==='number'){heading=o.dir;trail=pos}else if(km(trail.lat,trail.lon,pos.lat,pos.lon)>=.15){heading=bearing(trail.lat,trail.lon,pos.lat,pos.lon);trail=pos}
+  status();moved()}).catch(function(){})}
+function status(){var t;if(manual)t='Showing '+manual[0];else if(!secret)t='Not following a phone';
+ else if(!phoneAt)t=pos?'Your phone stopped sending. Press Start in the app':'Waiting for your phone. Press Start in the app';
+ else{var m=Math.floor((Date.now()-phoneAt)/60000);t=m>=2?'Last location from your phone was '+(m<90?m+' min':Math.round(m/60)+' h')+' ago':(kmh!==null?kmh+' km/h · ':'')+'Following your phone'}
+ $('where').textContent=t;if($('wait'))$('wait').textContent=t}
+async function follow(code){code=clean(code);if(code.length!==10)return false;links.forEach(function(l){l.end()});links=[];
+ var s=await unlock(code);secret=s;manual=null;pos=null;phoneAt=phoneT=0;heading=trail=mapAt=drawnAt=null;$('map').innerHTML='<div class="wait" id="wait"></div>';$('list').innerHTML='<div class="empty">Cameras and reports appear once your phone sends its location.</div>';
+ save('code',code);drop('place');try{history.replaceState(null,'','#'+code)}catch(e){}
+ links=RELAYS.map(function(u){return new Link(u,s)});$('pick').hidden=true;status();return true}
+function drop(k){try{localStorage.removeItem('rl.'+k)}catch(e){}}
+function ask(){$('err').textContent='';$('code').value=load('code')||'';$('back').hidden=!pos&&!secret;$('pick').hidden=false}
+function choose(i){var p=PLACES[i];if(!p)return false;manual=p;heading=trail=null;pos={lat:p[1],lon:p[2]};mapAt=null;$('pick').hidden=true;save('place',i);status();map();draw();return true}
+$('places').innerHTML=PLACES.map(function(p,i){return '<button data-i="'+i+'">'+p[0]+'</button>'}).join('');
+$('places').onclick=function(e){var i=e.target.getAttribute('data-i');if(i!==null)choose(+i)};
+$('place').onclick=ask;$('back').onclick=function(){$('pick').hidden=true};
+$('pair').onsubmit=function(e){e.preventDefault();var c=clean($('code').value);if(c.length!==10){$('err').textContent='The code has 10 letters and numbers.';return}
+ $('err').textContent='';$('code').blur();follow(c).catch(function(){$('err').textContent='This browser can\'t open the secure link.'})};
+$('tc').onclick=function(){tab='c';save('tab',tab);draw()};$('te').onclick=function(){tab='e';save('tab',tab);draw()};
+$('roads').onclick=function(e){var h=e.target.getAttribute('data-h');if(h!==null){hwy=h;save('hwy',h);draw()}};
+var fullList=[];
+function show(i){big=(i+fullList.length)%fullList.length;var x=fullList[big];$('bigt').innerHTML='<b class="gold">'+dist(x.km)+'</b> · '+esc(x.c.name);$('big').src=x.c.img+'?t='+Math.floor(Date.now()/60000);$('full').hidden=false}
+$('list').onclick=function(e){var b=e.target.closest('.cam');if(b){fullList=shown;show(+b.getAttribute('data-i'))}};
+$('prev').onclick=function(){show(big-1)};$('next').onclick=function(){show(big+1)};$('close').onclick=function(){$('full').hidden=true};
+function tick(){$('clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
+tick();setInterval(tick,10000);loadCams();loadEvents();setInterval(loadEvents,180000);setInterval(draw,120000);
+setInterval(function(){links.forEach(function(l){l.beat()});hello();status()},25000);
+(function(){var h=clean(location.hash.slice(1)),c=h.length===10?h:load('code'),p=load('place');if(c)follow(c).catch(ask);else if(p===null||!choose(+p))ask()})();
+</script></body></html>
