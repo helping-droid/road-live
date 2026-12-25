@@ -7,11 +7,11 @@
 button{font:600 20px system-ui,Roboto,sans-serif;color:#ededed;background:#1b1e21;border:2px solid #33383d;border-radius:14px;min-height:60px;padding:0 14px;cursor:pointer}
 button.on{background:#e8b04a;border-color:#e8b04a;color:#111315}
 [hidden]{display:none!important}
-#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:46px minmax(0,1fr)}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:46px auto minmax(0,1fr)}
 #top{display:flex;align-items:center;gap:16px;padding:0 18px;border-bottom:1px solid #22262a}
 #top b{font-size:22px}#where{color:#9aa0a6;flex:1;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #place{min-height:46px;font-size:17px}#clock{font-weight:600}
-#stage{position:relative;display:grid;gap:6px;padding:6px;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr));grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.2fr)}
+#stage{grid-row:3;position:relative;display:grid;gap:6px;padding:6px;min-height:0;grid-template-rows:repeat(2,minmax(0,1fr));grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.2fr)}
 #stage.m8{grid-template-rows:repeat(3,minmax(0,1fr));grid-template-columns:repeat(3,minmax(0,1fr))}
 #c1{display:contents}#map{grid-area:1/2/3/3}.m8 #map{grid-area:2/2/3/3}
 #map{position:relative;min-height:0;min-width:0;overflow:hidden;border-radius:14px;background:#1b1e21}#map iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;transform-origin:0 0;transition:transform 1.5s linear}#map iframe.jump{transition:none}#map iframe.next{opacity:0;pointer-events:none}
@@ -29,7 +29,11 @@ button.on{background:#e8b04a;border-color:#e8b04a;color:#111315}
 .num{position:absolute;left:10px;top:10px;min-width:34px;height:34px;border-radius:17px;background:var(--c);color:#111315;font-size:19px;font-weight:700;line-height:34px;text-align:center}
 .dir{display:inline-block;width:.95em;height:.95em;vertical-align:-.1em;margin-right:4px}
 #tc i{font-style:normal;display:inline-block;min-width:28px;padding:1px 6px;margin-left:6px;border-radius:9px;opacity:.55}#tc.on i.now{background:#111315;color:#e8b04a;opacity:1}#tc i.now{opacity:1}
-#pins{position:absolute;inset:0;z-index:2;pointer-events:none}
+#alert{grid-row:2;display:flex;align-items:center;gap:12px;height:48px;padding:0 6px 0 14px;background:#ffc233;color:#111315;font-size:20px;min-width:0}#alert.shut{background:#d92d20;color:#fff}#alert span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#alert b{font-size:22px}#alert button{min-height:38px;height:38px;padding:0 14px;font-size:16px;flex:none;border-color:transparent}
+#warn{position:fixed;left:0;right:0;top:0;height:46px;z-index:3;display:flex;align-items:center;justify-content:center;gap:14px;background:#fff;color:#111315;font-size:25px;font-weight:700;white-space:nowrap;overflow:hidden}#warn svg{width:34px;height:34px;flex:none}
+#sign{position:absolute;right:8px;top:8px;z-index:3;width:62px;border-radius:9px;background:#fff;color:#111315;border:3px solid #111315;text-align:center;font-weight:700;font-size:11px;line-height:1.1;padding:4px 0 0;overflow:hidden;pointer-events:none}#sign b{display:block;font-size:29px;line-height:1.05}#sign span{display:block;margin-top:2px;padding:2px 0;font-size:16px;background:#111315;color:#fff}#sign.fast span{background:#d92d20}
+.trap{position:absolute;left:0;top:0;width:28px;height:28px;margin:-14px 0 0 -14px;transition:transform 1.5s linear}.trap svg{display:block;width:28px;height:28px}#pins.jump .trap{transition:none}#traps{position:absolute;inset:0}
+#top #snd{width:46px;padding:0;flex:none;display:flex;align-items:center;justify-content:center}#pins{position:absolute;inset:0;z-index:2;pointer-events:none}
 .pin{position:absolute;left:0;top:0;width:30px;height:30px;min-height:0;margin:-15px 0 0 -15px;padding:0;border-radius:15px;background:var(--c);border:2px solid #111315;color:#111315;font-size:16px;line-height:1;font-weight:700;pointer-events:auto;box-shadow:0 2px 8px rgba(0,0,0,.5);transition:transform 1.5s linear}
 .pin::after{content:'';position:absolute;inset:-9px}.pin.off{border-style:dashed}#pins.jump .pin{transition:none}
 .ev{background:#1b1e21;border-radius:12px;padding:12px 14px;margin-bottom:10px;border-left:6px solid #5f6b75}
@@ -40,7 +44,7 @@ button.on{background:#e8b04a;border-color:#e8b04a;color:#111315}
 #pick{align-items:center;justify-content:center;text-align:center;gap:22px}
 #pick h1{margin:0;font-size:32px}#pick p{margin:0;color:#9aa0a6;max-width:680px}
 #places{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(900px,100%)}
-@media(max-width:800px){#places{grid-template-columns:1fr 1fr}.row button{font-size:16px;padding:0 6px}#top{gap:8px;padding:0 10px}#top b,#clock,#where{display:none}#top button{font-size:14px;padding:0 8px}#place{text-transform:capitalize}#place span{display:none}#top #dim{width:48px;flex:none}#tc i{min-width:26px;margin-left:3px;padding:2px 4px}#place{margin-left:auto}
+@media(max-width:800px){#places{grid-template-columns:1fr 1fr}.row button{font-size:16px;padding:0 6px}#top{gap:5px;padding:0 6px}#top b,#clock,#where{display:none}#top button{font-size:14px;padding:0 8px}#place{text-transform:capitalize}#place span{display:none}#top #dim{width:42px;flex:none}#top #snd{width:38px}#alert{font-size:15px;gap:6px;padding-left:8px}#alert b{font-size:16px}#warn{font-size:17px;gap:8px}#tc i{min-width:26px;margin-left:3px;padding:2px 4px}#place{margin-left:auto}
 #stage{display:flex;flex-direction:column;overflow:auto}#stage .cam{height:auto;flex:none;aspect-ratio:16/10}#map{flex:none;height:330px;order:1}#stage .cam:nth-child(n+3){order:2}}
 .wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#9aa0a6;font-size:20px;padding:20px}.msg{grid-area:1/1/-1/2;display:flex;align-items:center;justify-content:center;text-align:center;color:#9aa0a6;font-size:24px;padding:30px}
 #pair{display:flex;gap:12px}#code{font:600 26px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;width:300px;height:64px;text-align:center;border-radius:14px;border:2px solid #33383d;background:#1b1e21;color:#fff}
@@ -53,13 +57,13 @@ button.on{background:#e8b04a;border-color:#e8b04a;color:#111315}
 #dimr{flex:1;min-width:0;height:68px;margin:0;accent-color:#e8b04a;cursor:pointer}
 </style></head><body>
 <div id="app">
- <div id="top"><b>Road Live</b><span id="where">Finding your location…</span><button id="tc">Cameras</button><button id="te">Reports</button><button id="place"><span>Change </span>place</button><button id="dim" aria-label="Dim the screen" aria-expanded="false"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 7.5a4.5 4.5 0 0 1 0 9z" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><span id="clock"></span></div>
- <div id="stage"><div id="c1"><div class="msg">Loading cameras…</div></div><div id="map"><div class="wait" id="wait"></div><div id="car" hidden></div><div id="pins" hidden></div><div id="zoom" hidden><button id="face"></button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button></div><button id="recentre" class="on" hidden>Back to my car</button></div><div id="list" hidden></div></div>
+ <div id="top"><b>Road Live</b><span id="where">Finding your location…</span><button id="tc">Cameras</button><button id="te">Reports</button><button id="place"><span>Change </span>place</button><button id="snd"></button><button id="dim" aria-label="Dim the screen" aria-expanded="false"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 7.5a4.5 4.5 0 0 1 0 9z" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><span id="clock"></span></div>
+ <div id="alert" role="alert" hidden></div><div id="stage"><div id="c1"><div class="msg">Loading cameras…</div></div><div id="map"><div class="wait" id="wait"></div><div id="car" hidden></div><div id="sign" hidden></div><div id="pins" hidden><div id="traps"></div><div id="pinbox"></div></div><div id="zoom" hidden><button id="face"></button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button></div><button id="recentre" class="on" hidden>Back to my car</button></div><div id="list" hidden></div></div><div id="warn" role="alert" hidden></div>
 </div>
 <div class="over" id="full" hidden><div id="bigt"></div><img id="big" alt=""><div class="row"><button id="prev">Previous</button><button id="close">Close</button><button id="next">Next</button></div></div>
 <div class="over" id="pick" hidden><h1>Follow your phone</h1><p>Open Road Live on your phone, press Start, and type the code it shows.</p>
 <form id="pair"><input id="code" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" aria-label="Code from your phone"><button class="on">Follow</button></form><div id="err"></div>
-<p>Or show one place</p><div id="places"></div><button id="back">Close</button></div>
+<p>Or show one place</p><div id="places"></div><p style="font-size:14px">Speed limits © OpenStreetMap contributors. Camera locations: Province of BC / ICBC.</p><button id="back">Close</button></div>
 <div id="shade"></div>
 <div id="dimbox" hidden><div id="dimv"></div><div class="row"><button id="dimless" aria-label="Dimmer">&minus;</button><input id="dimr" type="range" min="15" max="100" step="5" aria-label="Screen brightness"><button id="dimmore" aria-label="Brighter">+</button></div></div>
 <script>
@@ -143,7 +147,7 @@ function reach(){var m=$('map');return Math.min(m.clientWidth,m.clientHeight)*.2
 /* Centre the map ahead of the car, so more of the road coming up is in view. */
 function centre(){if(manual||heading===null)return {lat:pos.lat,lon:pos.lon};var c=merc(pos.lat,pos.lon,zoom),h=heading*Math.PI/180,M=$('map'),d=(up?M.clientHeight*.22:Math.min(M.clientWidth*.18/Math.max(.01,Math.abs(Math.sin(h))),M.clientHeight*.25/Math.max(.01,Math.abs(Math.cos(h)))))/K;return unmerc(c.x+Math.sin(h)*d,c.y-Math.cos(h)*d,zoom)}
 function facing(){return up&&!manual&&heading!==null}
-function clearMap(){[cur,nxt].forEach(function(m){if(m){clearTimeout(m.t);m.f.remove()}});cur=nxt=null;free=false;clearTimeout(freeT);shown=[];drawn='';heroAt=null;$('car').hidden=$('pins').hidden=$('zoom').hidden=$('recentre').hidden=true;$('wait').hidden=false}
+function clearMap(){[cur,nxt].forEach(function(m){if(m){clearTimeout(m.t);m.f.remove()}});cur=nxt=null;free=false;clearTimeout(freeT);shown=[];drawn='';heroAt=null;road=[];$('alert').hidden=$('warn').hidden=$('sign').hidden=$('car').hidden=$('pins').hidden=$('zoom').hidden=$('recentre').hidden=true;$('wait').hidden=false}
 function fresh(){if(nxt){clearTimeout(nxt.t);nxt.f.remove()}var c=centre(),f=document.createElement('iframe'),m=nxt={f:f,lat:c.lat,lon:c.lon,z:zoom,at:Date.now(),up:facing()},M=$('map');
  if(m.up){m.s=Math.ceil((Math.hypot(M.clientWidth,M.clientHeight)+reach()*2.2)/K);f.style.width=f.style.height=m.s+'px'}else{f.style.width=M.clientWidth/K+'px';f.style.height=M.clientHeight/K+'px'}f.style.transform='scale('+K+')';
  f.title='Waze live map';f.className='next';f.src='https://embed.waze.com/iframe?zoom='+zoom+'&lat='+c.lat.toFixed(5)+'&lon='+c.lon.toFixed(5)+(manual?'&pin=1':'');
@@ -155,16 +159,83 @@ function marker(jump){var e=$('car');if(!cur||manual||free||!pos){e.hidden=true;
  else{x+=dx*K;y=m.clientHeight/2+dy*K}
  e.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
  e.innerHTML='<svg width="44" height="44" viewBox="0 0 44 44" style="transform:rotate('+Math.round(h)+'deg)">'+(heading===null?'<circle cx="22" cy="22" r="12" fill="#1a73e8" stroke="#fff" stroke-width="4"/>':'<path d="M22 4l14 34-14-8-14 8z" fill="#1a73e8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>')+'</svg>';pins(jump);face()}
+/* The 140 intersection cameras of the Province of BC: latitude and longitude x 10000. The last 35 also catch speeding.
+   The second list is the direction of travel each one watches, in degrees. */
+var TRAPS=(function(){var v='492169 1229314 492199 1229720 492241 1229412 492302 1230049 492664 1230033 492810 1230031 492523 1229127 492355 1229545 492134 1229378 492763 1227972 492848 1227924 492366 1228720 492506 1228012 492254 1230774 492791 1231292 492270 1231398 492768 1230772 492419 1230582 492255 1230908 492571 1231388 492110 1230912 492812 1230567 492111 1230713 492340 1231280 492770 1231324 492729 1230999 492926 1231337 492620 1230696 492112 1231022 492343 1231396 492414 1231278 492621 1230565 492336 1231160 492695 1230234 492813 1230771 492848 1230566 492053 1231406 492697 1230697 492629 1231011 492327 1230655 492266 1231284 492096 1230661 492568 1230898 492257 1231016 491846 1230915 491556 1231367 491556 1231478 491703 1231364 491697 1230916 491701 1231247 491771 1231029 491774 1231247 491771 1228681 491915 1228010 491190 1228456 491628 1228457 491341 1228903 491628 1228016 491338 1228680 491988 1228460 491842 1228010 491660 1228014 491627 1228346 491771 1228456 491335 1228455 491408 1228456 491045 1228012 491187 1227349 492064 1228674 491638 1227918 491700 1228458 491627 1228569 491765 1228285 491771 1228901 492315 1228833 493053 1230321 492271 1227956 492346 1227694 492775 1228271 492809 1228274 493271 1231349 490390 1222932 490554 1223153 491409 1219599 491113 1219579 491620 1228904 491485 1228905 491082 1228905 491117 1226460 491628 1226459 492192 1226576 492212 1226643 491329 1223261 492312 1226894 487769 1236988 492045 1240015 484582 1233904 484457 1233334 496842 1249903 506994 1203628 498835 1194771 498819 1194546 498772 1194366 502747 1192739 539103 1227976 492250 1229889 492429 1230033 492774 1228018 492402 1230765 492342 1230358 492811 1230441 492582 1230337 492084 1231303 492813 1230997 492192 1231286 492219 1230236 492906 1231306 492081 1230423 491847 1231244 491191 1228011 491625 1228680 491771 1228568 491916 1228452 491481 1228457 491769 1228012 493244 1231224 492675 1227766 490350 1222671 491581 1229267 491118 1226754 491189 1226684 492183 1226479 492344 1240443 498818 1194432 498862 1194253 492323 1230234 492493 1231391 492451 1230652 490518 1228012 492429 1227197'.split(' '),w='232 112 322 216 0 271 103 145 231 303 20 107 196 182 45 182 184 308 272 3 91 271 284 182 226 287 318 92 293 1 2 94 183 188 1 90 181 273 92 183 1 117 308 274 90 1 271 272 1 91 92 89 91 91 271 89 271 182 91 156 90 1 271 272 92 181 181 91 261 270 182 271 304 179 35 113 102 43 55 227 87 274 278 344 10 76 181 94 38 91 111 120 269 303 2 293 290 1 216 286 90 93 183 3 273 297 1 102 6 122 90 90 182 92 13 187 134 268 0 273 0 271 1 0 182 294 303 162 229 55 179 279 153 271 224 265 182 308 0 304'.split(' '),a=[];for(var i=0;i<v.length;i+=2)a.push({lat:v[i]/1e4,lon:-v[i+1]/1e4,speed:i>=210,id:i/2,dir:+w[i/2]});return a})(),near=null,told={},limit=null,roads=[],roadsAt=null,roadsBusy=false,sound=load('sound')!=='0',ac=null;
+function camIcon(f){return '<svg viewBox="0 0 28 28"><rect x="1" y="1" width="26" height="26" rx="6" fill="#111315" stroke="#fff" stroke-width="2"/><path d="M5 10h11v8H5zM17 13l5-3v8l-5-3z" fill="#fff"/><circle cx="8.5" cy="6.6" r="2" fill="#ff5449"/>'+(f?'<path d="M7 22.5h14" stroke="#ffc233" stroke-width="2.4" stroke-linecap="round"/>':'')+'</svg>'}
+function trapsOn(put,W,H){var h='';TRAPS.forEach(function(t){if(Math.abs(t.lat-pos.lat)>.12||Math.abs(t.lon-pos.lon)>.18)return;var a=put(merc(t.lat,t.lon,cur.z));if(a.x<0||a.y<0||a.x>W||a.y>H)return;h+='<div class="trap" data-t="'+t.id+'" style="transform:translate('+a.x.toFixed(1)+'px,'+a.y.toFixed(1)+'px)">'+camIcon(t.speed)+'</div>'});
+ var B=$('traps'),o={};Array.prototype.forEach.call(B.children,function(e){o[e.getAttribute('data-t')]=e});var d=document.createElement('div');d.innerHTML=h;Array.prototype.slice.call(d.children).forEach(function(e){var k=e.getAttribute('data-t');if(o[k]){o[k].style.transform=e.style.transform;delete o[k]}else B.appendChild(e)});for(var k in o)o[k].remove()}
+/* Warns once per approach, only when driving the way the camera watches, and chimes on crossing. The phone reports every
+   few seconds, so the car's place is carried forward in between by its speed and direction. */
+var movedAt=0,seen={};
+function covers(t){return gap(heading,t.dir)<=50}
+function here(){var s=Math.min(7,(Date.now()-movedAt)/1000+1),m=Math.max(0,kmh||0)/3.6*s,h=heading*Math.PI/180;return {lat:pos.lat+m*Math.cos(h)/111195,lon:pos.lon+m*Math.sin(h)/(111195*Math.cos(pos.lat*Math.PI/180))}}
+function watch(){var W=$('warn'),hit=null;if(!pos||!going()||kmh===null){W.hidden=true;near=null;return}
+ var c=here();TRAPS.forEach(function(t){var d=km(c.lat,c.lon,t.lat,t.lon);if(d>1){delete told[t.id];delete seen[t.id];return}
+  var g=gap(bearing(c.lat,c.lon,t.lat,t.lon),heading);
+  if(told[t.id]===1&&(d<=.02||(g>90&&seen[t.id]<=.08))){told[t.id]=2;chime();return}
+  if(told[t.id]===2||d>.35||!covers(t)||(kmh<15&&!told[t.id]))return;if(!(seen[t.id]<d))seen[t.id]=d;
+  if(d>.03&&(g>40||d*Math.sin(g*Math.PI/180)>.05))return;if(!hit||d<hit.d)hit={t:t,d:d}});
+ near=hit;W.hidden=!hit;if(!hit)return;var what=hit.t.speed?'Speed and red light camera':'Red light camera',m=Math.max(50,Math.round(hit.d*20)*50),h=what+' · '+m+' m'+(limit?' · Limit '+limit:'');
+ if(W.getAttribute('data-h')!==h){W.setAttribute('data-h',h);W.innerHTML=camIcon(hit.t.speed)+'<span>'+h+'</span>'}
+ if(!told[hit.t.id]&&hit.d<=.215){told[hit.t.id]=1;var far=hit.d>.15?200:100,c1=[(hit.t.speed?'s':'r')+far];if(limit)c1.push('l'+limit);say(what+' in '+far+' meters.'+(limit?' Speed limit is '+limit+' kilometres per hour.':''),c1)}}
+/* Speed limits from OpenStreetMap: the roads around the car are fetched now and then, and matched to it here. */
+var MAIN='motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link|secondary_link';
+function getRoads(){if(roadsBusy||!going())return;var fast=kmh>=70;if(roadsAt&&km(roadsAt.lat,roadsAt.lon,pos.lat,pos.lon)<(fast?1.3:.4))return;roadsBusy=true;var at={lat:pos.lat,lon:pos.lon},c=at.lat.toFixed(4)+','+at.lon.toFixed(4),x=new XMLHttpRequest();
+ var done=function(){roadsAt=at;setTimeout(function(){roadsBusy=false},x.status===200?3000:30000)};x.open('POST','https://overpass-api.de/api/interpreter');x.timeout=20000;x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
+ x.onload=function(){try{if(x.status===200)roads=JSON.parse(x.responseText).elements.filter(function(w){return w.geometry});}catch(e){}done();if(pos)findLimit()};x.onerror=x.ontimeout=done;
+ x.send('data='+encodeURIComponent('[out:json][timeout:15];(way(around:'+(fast?2200:1000)+','+c+')["highway"~"^('+MAIN+')$"];'+(fast?'':'way(around:600,'+c+')["highway"~"^(residential|unclassified)$"];')+');out tags geom qt;'))}
+function findLimit(){getRoads();var best=null,kx=111320*Math.cos(pos.lat*Math.PI/180),ky=110540;if(going())roads.forEach(function(w){for(var i=1;i<w.geometry.length;i++){var a=w.geometry[i-1],b=w.geometry[i],ax=(a.lon-pos.lon)*kx,ay=(a.lat-pos.lat)*ky,dx=(b.lon-a.lon)*kx,dy=(b.lat-a.lat)*ky,L=dx*dx+dy*dy;if(!L)continue;
+   var u=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L)),d=Math.hypot(ax+u*dx,ay+u*dy);if(d>45)continue;var g=gap(Math.atan2(dx,dy)*180/Math.PI,heading);if(w.tags.oneway!=='yes')g=Math.min(g,180-g);if(g>35)continue;if(!best||d<best.d)best={d:d,w:w}}});
+ if(best){var rf=String(best.w.tags.ref||'').toUpperCase().match(/\d+[A-Z]?/g);if(rf){road=rf;roadAt=Date.now()}else if(!/_link$/.test(best.w.tags.highway))road=[]}
+ var v=best&&/^\d+$/.test(best.w.tags.maxspeed||'')?+best.w.tags.maxspeed:null;limit=v;var S=$('sign');S.hidden=!v;if(v){S.className=kmh!==null&&kmh>v?'fast':'';S.innerHTML='MAXIMUM<b>'+v+'</b><span>'+(kmh===null?'–':kmh)+'</span>'}}
+/* Serious DriveBC reports ahead on the highway being driven, in the direction of travel. */
+var road=[],roadAt=0,spoke={},gone={},alertNow=null;try{gone=JSON.parse(load('gone'))||{}}catch(e){}
+/* Work that only runs at set hours counts only during them. */
+function onNow(e){var q=(e.schedule||{}).recurring_schedules;if(!q||!q.length)return true;var n=new Date(),d=n.getDay()||7,m=n.getHours()*60+n.getMinutes(),t=function(x){x=String(x||'').split(':');return x[0]*60+(+x[1]||0)};
+ return q.some(function(c){if(c.days&&c.days.length&&c.days.indexOf(d)<0)return false;if(!c.daily_start_time||!c.daily_end_time)return true;var a=t(c.daily_start_time),b=t(c.daily_end_time);return a<=b?m>=a&&m<=b:m>=a||m<=b})}
+function kind(e){var sub=(e.event_subtypes||[]).join(),shut=(e.roads||[]).some(function(r){return r.state==='CLOSED'});if(shut)return /detour/i.test(e.description)?'detour':'closed';if(e.event_type==='INCIDENT')return /vehicle|collision|crash/i.test(String(e.description).slice(0,60))?'vehicle':'incident';
+ if(e.event_type==='CONSTRUCTION')return e.severity==='MAJOR'?'work':null;return e.severity==='MAJOR'||/IMPASSABLE/.test(sub)?'road':null}
+var KIND={closed:'Road closed',detour:'Road closed, detour',vehicle:'Vehicle incident',incident:'Incident',work:'Major construction',road:'Hazardous road conditions'};
+function ahead25(){if(!going()||!road.length||Date.now()-roadAt>90000)return [];return (events||[]).map(function(e){var k=kind(e);if(!k||gone[e.id]===String(e.updated)||!onNow(e))return null;
+  if(!(e.roads||[]).some(function(r){var n=(String(r.name).toUpperCase().match(/HIGHWAY (\d+[A-Z]?)/)||[])[1],l=LOOK[r.direction];return n&&road.indexOf(n)>=0&&(!l||gap(l[0],heading)<=80)}))return null;
+  var b=toLine(e.geography);if(!b||b.km>25||(b.km>.3&&!ahead(b.lat,b.lon)))return null;return {e:e,k:k,km:b.km,lat:b.lat,lon:b.lon}}).filter(Boolean).sort(function(x,y){return x.km-y.km})}
+function alerts(){var L=pos?ahead25():[],A=$('alert'),was=A.hidden,x=L[0];alertNow=x||null;A.hidden=!x;
+ if(x){A.className=x.k==='closed'?'shut':'';var r=x.e.roads[0],d=String(x.e.description).split(/ (?:at|from|on|between) |[.,]/)[0],cam=null;all.forEach(function(c){var q=km(x.lat,x.lon,c.lat,c.lon);if(q<=3&&(!cam||q<cam.q))cam={c:c,q:q}});x.cam=cam&&cam.c;
+  var h='<span><b>'+(x.k==='incident'?esc(d):KIND[x.k])+' · '+(x.km<.3?'here':dist(x.km)+' ahead')+'</b> · '+esc(r.name)+(x.k==='closed'||x.k==='detour'||x.k==='work'?' · '+esc(d):'')+(L.length>1?' · +'+(L.length-1)+' more':'')+'</span>'+(cam?'<button data-a="cam">Camera</button>':'')+'<button data-a="x" aria-label="Dismiss">Dismiss</button>';
+  if(A.getAttribute('data-h')!==h){A.setAttribute('data-h',h);A.innerHTML=h}
+  L.some(function(y){var n=y.km<=3?2:1;if((spoke[y.e.id]||0)>=n||near||Date.now()-lastTalk<9000)return false;spoke[y.e.id]=n;var k=Math.max(1,y.km>10?Math.round(y.km/5)*5:Math.round(y.km));say((y.k==='detour'?'Road closed ahead, with a detour in place.':KIND[y.k]+' ahead.')+(y.km>=.6?' In '+k+' kilometres.':''),y.km>=.6?['a'+y.k,'k'+k]:['a'+y.k]);return true})}
+ if(was!==A.hidden&&cur&&!free)map(true)}
+$('alert').onclick=function(e){var a=e.target.getAttribute('data-a'),x=alertNow;if(!x)return;if(a==='x'){gone[x.e.id]=String(x.e.updated);var ks=Object.keys(gone);if(ks.length>40)delete gone[ks[0]];save('gone',JSON.stringify(gone));hush();alerts()}else if(a==='cam'){if(x.cam){fullList=[{c:x.cam}];show(0)}}else setTab('e')};
+var lastTalk=0;
+/* Sound: browsers only allow it after a tap, so any tap on the page switches it on. */
+function sndIcon(){var ok=sound&&ac&&ac.state==='running',b=$('snd');b.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="'+(sound&&!ok?'#ffc233':'currentColor')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" fill="currentColor"/>'+(sound?'<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>')+'</svg>';b.setAttribute('aria-label',!sound?'Spoken warnings are off. Turn on':ok?'Spoken warnings are on. Turn off':'Tap to allow spoken warnings')}
+/* The spoken phrases are recordings, so they sound the same in every browser. The device's own voice is only a fallback. */
+var clips={},talking=null;
+function readClips(){Object.keys(VOICE).forEach(function(k){var b=atob(VOICE[k]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);ac.decodeAudioData(a.buffer,function(q){clips[k]=q},function(){})})}
+function play(names,wait){if(!ac||ac.state!=='running'||!names.every(function(n){return clips[n]}))return false;if(talking)talking.forEach(function(q){try{q.stop()}catch(e){}});var w=ac.currentTime+wait;talking=names.map(function(n){var q=ac.createBufferSource();q.buffer=clips[n];q.connect(ac.destination);q.start(w);w+=clips[n].duration+.12;return q});return true}
+function hush(){if(talking)talking.forEach(function(q){try{q.stop()}catch(e){}});talking=null;try{speechSynthesis.cancel()}catch(e){}}
+/* A tap on the warning clears it and stops the voice. */
+$('warn').onclick=function(){if(near)told[near.t.id]=2;this.hidden=true;hush()};
+function wake(){try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();readClips()}var q=ac.resume();if(q&&q.then)q.then(sndIcon)}catch(e){}}
+function chime(){if(!sound)return;try{if(ac&&ac.state==='running')[[1319,0],[1047,.22]].forEach(function(q){var o=ac.createOscillator(),g=ac.createGain(),w=ac.currentTime+q[1];o.type='sine';o.frequency.value=q[0];g.gain.setValueAtTime(.0001,w);g.gain.exponentialRampToValueAtTime(.4,w+.015);g.gain.exponentialRampToValueAtTime(.0001,w+.7);o.connect(g);g.connect(ac.destination);o.start(w);o.stop(w+.75)})}catch(e){}}
+function say(t,names){lastTalk=Date.now();if(!sound)return;try{if(ac&&ac.state==='running')[0,.18].forEach(function(w,i){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=i?1175:880;g.gain.setValueAtTime(.0001,ac.currentTime+w);g.gain.exponentialRampToValueAtTime(.3,ac.currentTime+w+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+w+.16);o.connect(g);g.connect(ac.destination);o.start(ac.currentTime+w);o.stop(ac.currentTime+w+.17)})}catch(e){}
+ if(names&&play(names,.42))return;
+ setTimeout(function(){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-CA';var f=speechSynthesis.getVoices().filter(function(v){return /^en/i.test(v.lang)&&/female|zira|aria|jenny|samantha|clara|heather|google us english/i.test(v.name)})[0];if(f)u.voice=f;speechSynthesis.speak(u)}catch(e){}},400)}
+document.addEventListener('click',function(){if(!ac||ac.state!=='running')wake()},true);
+$('snd').onclick=function(){var was=ac&&ac.state==='running'&&this.getAttribute('data-ok');sound=was?!sound:true;this.setAttribute('data-ok','1');save('sound',sound?'1':'0');wake();sndIcon();if(sound)setTimeout(function(){say('Camera warnings are on.',['on'])},150);else hush()};
+sndIcon();
 /* Numbered camera pins, matching the pictures. Of those beyond the map only the next one shows, at the edge, in its direction. */
-function pins(jump){var P=$('pins');P.hidden=!cur||free||!pos||!shown.length;if(P.hidden)return;P.className=jump?'jump':'';var W=$('map').clientWidth,H=$('map').clientHeight,z=cur.z,o=cur.up?merc(pos.lat,pos.lon,z):merc(cur.lat,cur.lon,z),ox=W/2,oy=cur.up?H*.72:H/2,t=cur.up?turn*Math.PI/180:0;
+var pinBox=$('pinbox');
+function pins(jump){var P=$('pins');P.hidden=!cur||free||!pos;if(P.hidden)return;P.className=jump?'jump':'';var W=$('map').clientWidth,H=$('map').clientHeight,z=cur.z,o=cur.up?merc(pos.lat,pos.lon,z):merc(cur.lat,cur.lon,z),ox=W/2,oy=cur.up?H*.72:H/2,t=cur.up?turn*Math.PI/180:0;
  var me=merc(pos.lat,pos.lon,z);function put(m){var x=(m.x-o.x)*K,y=(m.y-o.y)*K;return {x:ox+x*Math.cos(t)-y*Math.sin(t),y:oy+x*Math.sin(t)+y*Math.cos(t)}}
- var c=put(me),L=88,R=W-20,far=false,Z=shown.map(function(x,i){return i}).filter(function(i){if(!shown[i].n)return false;var a=put(merc(shown[i].c.lat,shown[i].c.lon,z));if(a.x>=0&&a.x<=W&&a.y>=0&&a.y<=H)return true;if(far)return false;return far=true}),T=20,B=H-20;c.x=Math.max(L,Math.min(R,c.x));c.y=Math.max(T,Math.min(B,c.y));
+ trapsOn(put,W,H,jump);var c=put(me),L=88,R=W-20,far=false,Z=shown.map(function(x,i){return i}).filter(function(i){if(!shown[i].n)return false;var a=put(merc(shown[i].c.lat,shown[i].c.lon,z));if(a.x>=0&&a.x<=W&&a.y>=0&&a.y<=H)return true;if(far)return false;return far=true}),T=20,B=H-20;c.x=Math.max(L,Math.min(R,c.x));c.y=Math.max(T,Math.min(B,c.y));
  var q=Z.map(function(i){var s=shown[i],a=put(merc(s.c.lat,s.c.lon,z)),off=a.x<0||a.x>W||a.y<0||a.y>H;
   if(off){var dx=a.x-c.x,dy=a.y-c.y,k=Math.min(dx>0?(R-c.x)/dx:dx<0?(L-c.x)/dx:9,dy>0?(B-c.y)/dy:dy<0?(T-c.y)/dy:9,1);a={x:c.x+dx*k,y:c.y+dy*k}}a.off=off;return a});
  /* Several cameras often share one pole: nudge pins apart so each can be tapped. */
  for(var n=0;n<60;n++){var hit=false;for(var i=0;i<q.length;i++)for(var j=i+1;j<q.length;j++){var dx=q[j].x-q[i].x,dy=q[j].y-q[i].y,d=Math.hypot(dx,dy);if(d>=33)continue;hit=true;if(d<1){dx=Math.cos(j*2.4);dy=Math.sin(j*2.4);d=1}var h=(34-Math.min(d,33))/2;q[i].x-=dx/d*h;q[i].y-=dy/d*h;q[j].x+=dx/d*h;q[j].y+=dy/d*h}
   q.forEach(function(a){a.x=Math.max(18,Math.min(W-18,a.x));a.y=Math.max(18,Math.min(H-18,a.y));if(a.x<84&&Math.abs(a.y-H/2)<98)a.x=84});if(!hit)break}
- while(P.children.length<q.length){var b=document.createElement('button');P.appendChild(b)}while(P.children.length>q.length)P.removeChild(P.lastChild);
+ P=pinBox;while(P.children.length<q.length){var b=document.createElement('button');P.appendChild(b)}while(P.children.length>q.length)P.removeChild(P.lastChild);
  q.forEach(function(a,i){var b=P.children[i];b.className='pin'+(a.off?' off':'');var x=shown[Z[i]];b.textContent=x.n;b.style.setProperty('--c',hue(x.n));b.setAttribute('data-i',Z[i]);b.setAttribute('aria-label','Camera '+x.n+', '+x.c.name);b.style.transform='translate('+a.x.toFixed(1)+'px,'+a.y.toFixed(1)+'px)'})}
 $('pins').onclick=function(e){var i=e.target.getAttribute('data-i');if(i!==null&&shown[i]){fullList=shown;show(+i)}};
 /* The button shows which way the map faces now; its needle always points north. */
@@ -180,7 +251,7 @@ $('recentre').onclick=function(){map(true)};
 /* Touching the Waze map moves it by hand, so the marker would be wrong: hide it until the map is centred again. */
 window.addEventListener('blur',function(){setTimeout(function(){var a=document.activeElement;if(!cur||a!==cur.f)return;free=true;marker();$('recentre').textContent=manual?'Back to '+manual[0]:'Back to my car';$('recentre').hidden=false;clearTimeout(freeT);freeT=setTimeout(function(){map(true)},45000)},0)});
 var seenW=innerWidth,seenH=innerHeight;window.addEventListener('resize',function(){if(seenW===innerWidth&&seenH===innerHeight)return;seenW=innerWidth;seenH=innerHeight;if(cur&&!free)map(true)});
-function moved(){map();if(!drawnAt||km(drawnAt.lat,drawnAt.lon,pos.lat,pos.lon)>=.4)draw();else cams()}
+function moved(){movedAt=Date.now();map();findLimit();watch();if(!drawnAt||km(drawnAt.lat,drawnAt.lon,pos.lat,pos.lon)>=.4)draw();else cams()}
 /* ---- following the phone: it publishes encrypted locations, this page decrypts them ---- */
 function clean(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
 async function unlock(code){var e=new TextEncoder(),k=await crypto.subtle.importKey('raw',e.encode(code),'PBKDF2',false,['deriveBits']);
@@ -243,6 +314,8 @@ document.addEventListener('click',function(e){if(!$('dimbox').hidden&&!e.target.
 setBright(load('bright')||100);
 function tick(){$('clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
 tick();setInterval(tick,10000);loadCams();loadEvents();setInterval(loadEvents,180000);setInterval(draw,120000);
-setInterval(function(){links.forEach(function(l){l.beat()});hello()},25000);setInterval(function(){status();if(pos&&!manual)map()},5000);
+setInterval(function(){links.forEach(function(l){l.beat()});hello()},25000);setInterval(function(){status();if(pos&&!manual)map()},5000);setInterval(watch,400);setInterval(alerts,3000);
 (function(){var h=clean(location.hash.slice(1)),c=h.length===10?h:load('code'),p=load('place');if(c)follow(c).catch(ask);else if(p===null||!choose(+p))ask()})();
-</script></body></html>
+</script>
+<script>var VOICE={}</script>
+<script src="voice.js"></script></body></html>
