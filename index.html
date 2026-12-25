@@ -12,7 +12,10 @@ button.on{background:#e8b04a;border-color:#e8b04a;color:#111315}
 #top b{font-size:22px}#where{color:#9aa0a6;flex:1;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #place{min-height:46px;font-size:17px}#clock{font-weight:600}
 #main{display:grid;grid-template-columns:56% 44%;min-height:0}
-#map{position:relative;min-height:0}#map iframe{width:100%;height:100%;border:0;display:block}
+#map{position:relative;min-height:0;overflow:hidden}#map iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;transform-origin:0 0;transition:transform 1.5s linear}#map iframe.jump{transition:none}#map iframe.next{opacity:0;pointer-events:none}
+#car{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:2;pointer-events:none;transition:transform 1.5s linear}#car.jump{transition:none}#car svg{display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+#zoom{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:10px}#zoom button{width:76px;height:64px;font-size:32px;padding:0}#zoom #face{height:84px;font-size:15px;line-height:1.1}#face svg{display:block;margin:0 auto 3px}
+#recentre{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:3}
 #side{display:flex;flex-direction:column;min-height:0;padding:12px 14px 0;gap:10px;border-left:1px solid #22262a}
 .row{display:flex;gap:10px}.row button{flex:1}
 .tabs button{min-height:66px;font-size:22px}.tabs .bad{color:#ff7b72}.tabs .on.bad{color:#8f1d16}
@@ -30,14 +33,20 @@ button.on{background:#e8b04a;border-color:#e8b04a;color:#111315}
 #pick{align-items:center;justify-content:center;text-align:center;gap:22px}
 #pick h1{margin:0;font-size:32px}#pick p{margin:0;color:#9aa0a6;max-width:680px}
 #places{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(900px,100%)}
-@media(max-width:800px){#main{grid-template-columns:1fr;grid-template-rows:38% 62%}#side{border-left:0}#places{grid-template-columns:1fr 1fr}.row button{font-size:16px;padding:0 6px}#top{gap:10px;padding:0 12px}}
+@media(max-width:800px){#main{grid-template-columns:1fr;grid-template-rows:38% 62%}#side{border-left:0}#places{grid-template-columns:1fr 1fr}.row button{font-size:16px;padding:0 6px}#top{gap:10px;padding:0 12px}#top b,#clock{display:none}#where{font-size:15px;white-space:normal}#main>*{min-width:0}}
 .wait{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;color:#9aa0a6;font-size:24px;padding:40px}
 #pair{display:flex;gap:12px}#code{font:600 26px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;width:300px;height:64px;text-align:center;border-radius:14px;border:2px solid #33383d;background:#1b1e21;color:#fff}
 #err{color:#ff7b72;min-height:26px}
+#dim{min-height:52px;width:64px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+#shade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:8}
+#dimbox{position:fixed;top:72px;right:14px;z-index:9;width:min(460px,calc(100% - 28px));background:#1b1e21;border:2px solid #33383d;border-radius:18px;padding:16px;box-shadow:0 10px 40px #000}
+#dimbox .row{align-items:center}#dimbox .row button{flex:none;width:72px;min-height:68px;font-size:34px;padding:0}
+#dimv{text-align:center;margin-bottom:10px;font-weight:600}
+#dimr{flex:1;min-width:0;height:68px;margin:0;accent-color:#e8b04a;cursor:pointer}
 </style></head><body>
 <div id="app">
- <div id="top"><b>Road Live</b><span id="where">Finding your location…</span><button id="place">Change place</button><span id="clock"></span></div>
- <div id="main"><div id="map"><div class="wait" id="wait"></div></div>
+ <div id="top"><b>Road Live</b><span id="where">Finding your location…</span><button id="place">Change place</button><button id="dim" aria-label="Dim the screen" aria-expanded="false"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 7.5a4.5 4.5 0 0 1 0 9z" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><span id="clock"></span></div>
+ <div id="main"><div id="map"><div class="wait" id="wait"></div><div id="car" hidden></div><div id="zoom" hidden><button id="face"></button><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button></div><button id="recentre" class="on" hidden>Back to my car</button></div>
   <div id="side">
    <div class="row tabs"><button id="tc">Cameras</button><button id="te">Reports</button></div>
    <div class="row" id="roads"><button data-h="">Nearby</button><button data-h="1">Hwy 1</button><button data-h="7">Hwy 7</button><button data-h="10">Hwy 10</button></div>
@@ -48,6 +57,8 @@ button.on{background:#e8b04a;border-color:#e8b04a;color:#111315}
 <div class="over" id="pick" hidden><h1>Follow your phone</h1><p>Open Road Live on your phone, press Start, and type the code it shows.</p>
 <form id="pair"><input id="code" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX" aria-label="Code from your phone"><button class="on">Follow</button></form><div id="err"></div>
 <p>Or show one place</p><div id="places"></div><button id="back">Close</button></div>
+<div id="shade"></div>
+<div id="dimbox" hidden><div id="dimv"></div><div class="row"><button id="dimless" aria-label="Dimmer">&minus;</button><input id="dimr" type="range" min="15" max="100" step="5" aria-label="Screen brightness"><button id="dimmore" aria-label="Brighter">+</button></div></div>
 <script>
 'use strict';
 var CAMS='https://catalogue.data.gov.bc.ca/dataset/6b39a910-6c77-476f-ac96-7b4f18849b1c/resource/a9d52d85-8402-4ce7-b2ac-a2779837c48a/download/webcams.csv';
@@ -55,7 +66,7 @@ var EVENTS='https://api.open511.gov.bc.ca/events?format=json&status=ACTIVE&limit
 var PLACES=[['Mission',49.1337,-122.3112],['Abbotsford',49.0504,-122.3045],['Langley',49.1044,-122.6604],['Surrey',49.1913,-122.8490],['Maple Ridge',49.2193,-122.5984],['Vancouver',49.2609,-123.1139],['Chilliwack',49.1579,-121.9515],['Hope',49.3858,-121.4419]];
 var $=function(i){return document.getElementById(i)};
 var RELAYS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
-var links=[],secret=null,phoneAt=0,phoneT=0,kmh=null,all=[],events=null,camErr=false,pos=null,manual=null,mapAt=null,drawnAt=null,heading=null,trail=null,shown=[],big=0;
+var links=[],secret=null,phoneAt=0,phoneT=0,heardAt=0,kmh=null,all=[],events=null,camErr=false,pos=null,manual=null,drawnAt=null,heading=null,trail=null,shown=[],big=0;
 function load(k){try{return localStorage.getItem('rl.'+k)}catch(e){return null}}
 function save(k,v){try{localStorage.setItem('rl.'+k,v)}catch(e){}}
 var tab=load('tab')||'c',hwy=load('hwy')||'';
@@ -88,7 +99,40 @@ function draw(){if(!pos)return;drawnAt=pos;var cs=nearCams(),es=nearEvents(),on=
   :'<div class="empty">'+(all.length?'No cameras within 60 km'+on+'.':camErr?'DriveBC can\'t be reached. Trying again in a minute.':'Loading cameras…')+'</div>'}
  else L.innerHTML=es.length?es.map(function(x){var t=String(x.e.event_type||'').replace(/_/g,' ').toLowerCase();return '<div class="ev '+(x.e.severity==='MAJOR'?'MAJOR':'')+'"><b>'+esc(t.charAt(0).toUpperCase()+t.slice(1))+' · '+esc(((x.e.roads||[])[0]||{}).name)+' · <span class="gold">'+dist(x.km)+(x.a?' ahead':'')+'</span></b><div>'+esc(x.e.description)+'</div></div>'}).join('')
   :'<div class="empty">'+(events===null?'Loading reports…':events===false?'DriveBC can\'t be reached. Trying again shortly.':'DriveBC has no reports within 50 km'+on+'.')+'</div>'}
-function map(){if(mapAt&&km(mapAt.lat,mapAt.lon,pos.lat,pos.lon)<1)return;mapAt=pos;$('map').innerHTML='<iframe title="Waze live map" src="https://embed.waze.com/iframe?zoom=14&lat='+pos.lat.toFixed(5)+'&lon='+pos.lon.toFixed(5)+'&pin=1"></iframe>'}
+/* The map. Waze can't be moved from outside, so the car marker moves over it on every update, and a fresh map
+   is loaded behind the old one when the car nears where it stops being useful, or every 3 minutes. */
+var zoom=Math.max(10,Math.min(16,+load('zoom')||13)),cur=null,nxt=null,free=false,freeT,up=load('up')==='1',turn=0;
+function merc(lat,lon,z){var n=256*Math.pow(2,z),q=Math.sin(lat*Math.PI/180);return {x:(lon+180)/360*n,y:(.5-Math.log((1+q)/(1-q))/(4*Math.PI))*n}}
+function unmerc(x,y,z){var n=256*Math.pow(2,z);return {lat:Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI,lon:x/n*360-180}}
+function reach(){var m=$('map');return Math.min(m.clientWidth,m.clientHeight)*.25}
+/* Centre the map ahead of the car, so more of the road coming up is in view. */
+function centre(){if(manual||heading===null)return {lat:pos.lat,lon:pos.lon};var c=merc(pos.lat,pos.lon,zoom),h=heading*Math.PI/180,d=up?$('map').clientHeight*.22:reach();return unmerc(c.x+Math.sin(h)*d,c.y-Math.cos(h)*d,zoom)}
+function facing(){return up&&!manual&&heading!==null}
+function clearMap(){[cur,nxt].forEach(function(m){if(m){clearTimeout(m.t);m.f.remove()}});cur=nxt=null;free=false;clearTimeout(freeT);$('car').hidden=$('zoom').hidden=$('recentre').hidden=true;$('wait').hidden=false}
+function fresh(){if(nxt){clearTimeout(nxt.t);nxt.f.remove()}var c=centre(),f=document.createElement('iframe'),m=nxt={f:f,lat:c.lat,lon:c.lon,z:zoom,at:Date.now(),up:facing()},M=$('map');
+ if(m.up){m.s=Math.ceil(Math.hypot(M.clientWidth,M.clientHeight)+reach()*2.2);f.style.width=f.style.height=m.s+'px'}
+ f.title='Waze live map';f.className='next';f.src='https://embed.waze.com/iframe?zoom='+zoom+'&lat='+c.lat.toFixed(5)+'&lon='+c.lon.toFixed(5)+(manual?'&pin=1':'');
+ f.onload=function(){clearTimeout(m.t);m.t=setTimeout(function(){swap(m)},cur?2500:0)};m.t=setTimeout(function(){if(nxt===m){f.remove();nxt=null}},25000);$('map').insertBefore(f,$('car'))}
+function swap(m){if(nxt!==m)return;nxt=null;var had=document.activeElement&&document.activeElement.tagName==='IFRAME';if(cur)cur.f.remove();cur=m;m.f.className='jump';$('wait').hidden=true;$('zoom').hidden=false;free=false;clearTimeout(freeT);$('recentre').hidden=true;if(had)window.focus();face();marker(true)}
+function marker(jump){var e=$('car');if(!cur||manual||free||!pos){e.hidden=true;return}var a=merc(pos.lat,pos.lon,cur.z),b=merc(cur.lat,cur.lon,cur.z),m=$('map');
+ jump=jump||e.hidden;e.className=cur.f.className=jump?'jump':'';e.hidden=false;var x=m.clientWidth/2,y=m.clientHeight*.72,dx=a.x-b.x,dy=a.y-b.y,h=heading===null?0:heading;
+ if(cur.up){/* turn the map around the car, by the shorter way */turn+=((-h-turn)%360+540)%360-180;h=0;cur.f.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate('+turn.toFixed(1)+'deg) translate('+(-cur.s/2-dx).toFixed(1)+'px,'+(-cur.s/2-dy).toFixed(1)+'px)'}
+ else{x+=dx;y=m.clientHeight/2+dy}
+ e.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
+ e.innerHTML='<svg width="44" height="44" viewBox="0 0 44 44" style="transform:rotate('+Math.round(h)+'deg)">'+(heading===null?'<circle cx="22" cy="22" r="12" fill="#1a73e8" stroke="#fff" stroke-width="4"/>':'<path d="M22 4l14 34-14-8-14 8z" fill="#1a73e8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>')+'</svg>';face()}
+/* The button shows which way the map faces now; its needle always points north. */
+function face(){var b=$('face');b.hidden=!!manual;b.className=up?'on':'';b.setAttribute('aria-label',up?'Map faces your direction of travel. Switch to north up':'Map faces north. Switch to direction of travel');
+ b.innerHTML='<svg width="34" height="34" viewBox="0 0 34 34" style="transform:rotate('+(cur&&cur.up?turn:0).toFixed(0)+'deg)"><path d="M17 2l7 15H10z" fill="#e5534b"/><path d="M17 32l7-15H10z" fill="currentColor"/></svg>'+(up?'Travel up':'North up')}
+$('face').onclick=function(){up=!up;save('up',up?'1':'0');face();map(true)};
+function map(force){if(!pos)return;marker();if(!force&&(free||nxt))return;
+ if(!force&&cur){var w=centre(),a=merc(w.lat,w.lon,cur.z),b=merc(cur.lat,cur.lon,cur.z);if(cur.up===facing()&&Math.hypot(a.x-b.x,a.y-b.y)<reach()*(cur.up?.6:.9)&&Date.now()-cur.at<180000)return}
+ fresh()}
+function setZoom(z){z=Math.max(10,Math.min(16,z));if(z===zoom)return;zoom=z;save('zoom',z);map(true)}
+$('zin').onclick=function(){setZoom(zoom+1)};$('zout').onclick=function(){setZoom(zoom-1)};
+$('recentre').onclick=function(){map(true)};
+/* Touching the Waze map moves it by hand, so the marker would be wrong: hide it until the map is centred again. */
+window.addEventListener('blur',function(){setTimeout(function(){var a=document.activeElement;if(!cur||a!==cur.f||manual)return;free=true;marker();$('recentre').hidden=false;clearTimeout(freeT);freeT=setTimeout(function(){map(true)},45000)},0)});
+window.addEventListener('resize',function(){if(cur&&!free)map(true)});
 function moved(){map();if(!drawnAt||km(drawnAt.lat,drawnAt.lon,pos.lat,pos.lon)>=1)draw()}
 /* ---- following the phone: it publishes encrypted locations, this page decrypts them ---- */
 function clean(c){return String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
@@ -114,21 +158,21 @@ function Link(url,s){var me=this,w,buf=[],last=0,wait=2000,dead=false,timer;me.u
 /* Tells the phone this page is open, so it sends often and shows "connected" only when that's true. */
 function hello(){if(secret&&!manual)seal(secret,{seen:Date.now()}).then(function(b){links.forEach(function(l){l.send(b)})})}
 function heard(s,b){if(s!==secret)return;if(!b.length){phoneAt=0;status();return}
- unseal(s,b).then(function(o){if(s!==secret||typeof o.lat!=='number'||typeof o.lon!=='number'||typeof o.t!=='number'||o.t<phoneT)return;phoneT=o.t;phoneAt=o.t;kmh=typeof o.kmh==='number'?o.kmh:null;if(manual)return;
+ unseal(s,b).then(function(o){if(s!==secret||typeof o.lat!=='number'||typeof o.lon!=='number'||typeof o.t!=='number'||o.t<phoneT)return;phoneT=o.t;phoneAt=o.t;heardAt=Date.now();kmh=typeof o.kmh==='number'?o.kmh:null;if(manual)return;
   pos={lat:o.lat,lon:o.lon};if(!trail)trail=pos;
   if(kmh>=10&&typeof o.dir==='number'){heading=o.dir;trail=pos}else if(km(trail.lat,trail.lon,pos.lat,pos.lon)>=.15){heading=bearing(trail.lat,trail.lon,pos.lat,pos.lon);trail=pos}
   status();moved()}).catch(function(){})}
 function status(){var t;if(manual)t='Showing '+manual[0];else if(!secret)t='Not following a phone';
  else if(!phoneAt)t=pos?'Your phone stopped sending. Press Start in the app':'Waiting for your phone. Press Start in the app';
- else{var m=Math.floor((Date.now()-phoneAt)/60000);t=m>=2?'Last location from your phone was '+(m<90?m+' min':Math.round(m/60)+' h')+' ago':(kmh!==null?kmh+' km/h · ':'')+'Following your phone'}
+ else{var m=Math.floor((Date.now()-phoneAt)/60000);t=m>=2?'Last location from your phone was '+(m<90?m+' min':Math.round(m/60)+' h')+' ago':Date.now()-heardAt>20000?'No update from your phone for '+Math.round((Date.now()-heardAt)/1000)+' s':(kmh!==null?kmh+' km/h · ':'')+'Following your phone'}
  $('where').textContent=t;if($('wait'))$('wait').textContent=t}
 async function follow(code){code=clean(code);if(code.length!==10)return false;links.forEach(function(l){l.end()});links=[];
- var s=await unlock(code);secret=s;manual=null;pos=null;phoneAt=phoneT=0;heading=trail=mapAt=drawnAt=null;$('map').innerHTML='<div class="wait" id="wait"></div>';$('list').innerHTML='<div class="empty">Cameras and reports appear once your phone sends its location.</div>';
+ var s=await unlock(code);secret=s;manual=null;pos=null;phoneAt=phoneT=0;heading=trail=drawnAt=null;clearMap();$('list').innerHTML='<div class="empty">Cameras and reports appear once your phone sends its location.</div>';
  save('code',code);drop('place');try{history.replaceState(null,'','#'+code)}catch(e){}
  links=RELAYS.map(function(u){return new Link(u,s)});$('pick').hidden=true;status();return true}
 function drop(k){try{localStorage.removeItem('rl.'+k)}catch(e){}}
 function ask(){$('err').textContent='';$('code').value=load('code')||'';$('back').hidden=!pos&&!secret;$('pick').hidden=false}
-function choose(i){var p=PLACES[i];if(!p)return false;manual=p;heading=trail=null;pos={lat:p[1],lon:p[2]};mapAt=null;$('pick').hidden=true;save('place',i);status();map();draw();return true}
+function choose(i){var p=PLACES[i];if(!p)return false;manual=p;heading=trail=null;pos={lat:p[1],lon:p[2]};clearMap();$('pick').hidden=true;save('place',i);status();map();draw();return true}
 $('places').innerHTML=PLACES.map(function(p,i){return '<button data-i="'+i+'">'+p[0]+'</button>'}).join('');
 $('places').onclick=function(e){var i=e.target.getAttribute('data-i');if(i!==null)choose(+i)};
 $('place').onclick=ask;$('back').onclick=function(){$('pick').hidden=true};
@@ -140,8 +184,17 @@ var fullList=[];
 function show(i){big=(i+fullList.length)%fullList.length;var x=fullList[big];$('bigt').innerHTML='<b class="gold">'+dist(x.km)+'</b> · '+esc(x.c.name);$('big').src=x.c.img+'?t='+Math.floor(Date.now()/60000);$('full').hidden=false}
 $('list').onclick=function(e){var b=e.target.closest('.cam');if(b){fullList=shown;show(+b.getAttribute('data-i'))}};
 $('prev').onclick=function(){show(big-1)};$('next').onclick=function(){show(big+1)};$('close').onclick=function(){$('full').hidden=true};
+/* Dimmer: a black layer over the whole page, map included. Taps pass through it. It never goes fully black. */
+var bright=100,dimT;
+function setBright(v){bright=Math.max(15,Math.min(100,Math.round(+v)||100));$('shade').style.opacity=(100-bright)/100;$('dimr').value=bright;$('dimv').textContent='Brightness '+bright+'%';$('dim').className=bright<100?'on':'';save('bright',bright)}
+function dimOpen(o){clearTimeout(dimT);$('dimbox').hidden=!o;$('dim').setAttribute('aria-expanded',o);if(o)dimT=setTimeout(function(){dimOpen(false)},6000)}
+$('dim').onclick=function(){dimOpen($('dimbox').hidden)};
+$('dimr').oninput=function(){setBright(this.value);dimOpen(true)};
+$('dimless').onclick=function(){setBright(bright-10);dimOpen(true)};$('dimmore').onclick=function(){setBright(bright+10);dimOpen(true)};
+document.addEventListener('click',function(e){if(!$('dimbox').hidden&&!e.target.closest('#dimbox,#dim'))dimOpen(false)});
+setBright(load('bright')||100);
 function tick(){$('clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}
 tick();setInterval(tick,10000);loadCams();loadEvents();setInterval(loadEvents,180000);setInterval(draw,120000);
-setInterval(function(){links.forEach(function(l){l.beat()});hello();status()},25000);
+setInterval(function(){links.forEach(function(l){l.beat()});hello()},25000);setInterval(function(){status();if(pos&&!manual)map()},5000);
 (function(){var h=clean(location.hash.slice(1)),c=h.length===10?h:load('code'),p=load('place');if(c)follow(c).catch(ask);else if(p===null||!choose(+p))ask()})();
 </script></body></html>
