@@ -11,7 +11,7 @@ button.on{background:#e8b04a;border-color:#e8b04a;color:#111315}
 #top{display:flex;align-items:center;gap:16px;padding:0 18px;border-bottom:1px solid #22262a}
 #top b{font-size:22px}#where{color:#9aa0a6;flex:1;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #place{min-height:46px;font-size:17px}#clock{font-weight:600}
-#stage{position:relative;display:grid;gap:10px;padding:10px;min-height:0;grid-template-rows:minmax(0,1.35fr) minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr)}
+#stage{position:relative;display:grid;gap:10px;padding:10px;min-height:0;grid-template-rows:minmax(0,1.2fr) minmax(0,1fr);grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr)}
 #c1{grid-column:1/-1;display:flex;gap:10px;min-height:0;min-width:0}.col{display:grid;gap:10px;min-width:0;min-height:0;grid-auto-rows:minmax(0,1fr);flex:1 1 0}.col.main{flex-grow:1.5}.m8 .col.main{flex-grow:2.1}.m8 .col.one{flex-grow:1.15}
 #map{position:relative;min-height:0;min-width:0;overflow:hidden;border-radius:14px;background:#1b1e21}#map iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;transform-origin:0 0;transition:transform 1.5s linear}#map iframe.jump{transition:none}#map iframe.next{opacity:0;pointer-events:none}
 #car{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;z-index:2;pointer-events:none;transition:transform 1.5s linear}#car.jump{transition:none}#car svg{display:block;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
@@ -40,6 +40,7 @@ button.on{background:#e8b04a;border-color:#e8b04a;color:#111315}
 #pick{align-items:center;justify-content:center;text-align:center;gap:22px}
 #pick h1{margin:0;font-size:32px}#pick p{margin:0;color:#9aa0a6;max-width:680px}
 #places{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(900px,100%)}
+@media(max-height:640px){#zoom{gap:5px}#zoom button{height:42px}#zoom #face{height:60px}}
 @media(max-width:800px){#places{grid-template-columns:1fr 1fr}.row button{font-size:16px;padding:0 6px}#top{gap:8px;padding:0 10px}#top b,#clock,#where{display:none}#top button{font-size:14px;padding:0 8px}#place{text-transform:capitalize}#place span{display:none}#top #dim{width:48px;flex:none}#tc i{min-width:26px;margin-left:3px;padding:2px 4px}#place{margin-left:auto}
 #stage{display:flex;flex-direction:column;overflow:auto}#c1{flex-direction:column;flex:none}#stage .col{grid-auto-rows:auto}#stage .cam{height:auto;aspect-ratio:16/10}#map{flex:none;height:330px}#stage .col{flex:none}.col.main{order:-1}}
 .wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#9aa0a6;font-size:20px;padding:20px}.msg{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;color:#9aa0a6;font-size:24px;padding:30px}
@@ -110,7 +111,7 @@ function pick(){var near=all.map(function(c){return {c:c,km:km(pos.lat,pos.lon,c
 function where(c){var b=bearing(pos.lat,pos.lon,c.lat,c.lon),k=km(pos.lat,pos.lon,c.lat,c.lon),t=heading!==null&&!manual,a=t?(b-heading+360)%360:b;
  return '<svg class="dir" viewBox="0 0 20 20" style="transform:rotate('+Math.round(a)+'deg)"><path d="M10 1l7 17-7-4-7 4z" fill="currentColor"/></svg>'+(k<.1?'Right here':dist(k)+' '+(t?['ahead','right','behind','left'][Math.round(a/90)%4]:['north','northeast','east','southeast','south','southwest','west','northwest'][Math.round(a/45)%8]))}
 function aim(){Array.prototype.forEach.call($('stage').querySelectorAll('.cam'),function(b){var x=shown[+b.getAttribute('data-i')];if(x)b.querySelector('.lab').innerHTML=label(x)})}
-function looks(c){var l=LOOK[c.face];return l?'<span class="look'+(going()&&off(c)<=60?' good">Looking '+l[1]+', your way':'">Looking '+l[1])+'</span>':''}
+function looks(c){var l=LOOK[c.face];return l?'<span class="look'+(going()&&off(c)<=45?' good">Looking '+l[1]+', your way':'">Looking '+l[1])+'</span>':''}
 function label(x){return '<span>'+(x.n?'<b>'+where(x.c)+'</b> · '+esc(x.c.name.replace(/ - [NSEW]{1,2}$/,'')):'<b>Same spot as 1</b>')+'</span>'+looks(x.c)}
 function nearEvents(){return (events||[]).map(function(e){var b=toLine(e.geography);return b&&{e:e,km:b.km,a:ahead(b.lat,b.lon)}}).filter(function(e){return e&&e.km<=50}).sort(function(x,y){return ((y.e.severity==='MAJOR')-(x.e.severity==='MAJOR'))||(y.a-x.a)||(x.km-y.km)}).slice(0,15)}
 var drawn='',photoAt=0;
@@ -130,31 +131,32 @@ function draw(){if(!pos)return;drawnAt=pos;cams();var es=nearEvents(),L=$('list'
  L.hidden=tab==='c';
  L.innerHTML=es.length?es.map(function(x){var t=String(x.e.event_type||'').replace(/_/g,' ').toLowerCase();return '<div class="ev '+(x.e.severity==='MAJOR'?'MAJOR':'')+'"><b>'+esc(t.charAt(0).toUpperCase()+t.slice(1))+' · '+esc(((x.e.roads||[])[0]||{}).name)+' · <span class="gold">'+dist(x.km)+(x.a?' ahead':'')+'</span></b><div>'+esc(x.e.description)+'</div></div>'}).join('')
   :'<div class="empty">'+(events===null?'Loading reports…':events===false?'DriveBC can\'t be reached. Trying again shortly.':'DriveBC has no reports within 50 km.')+'</div>'}
+/* Waze shows full police and closure icons only from zoom 14, so the map is loaded that close and drawn at K times its size. */
 /* The map. Waze can't be moved from outside, so the car marker moves over it on every update, and a fresh map
    is loaded behind the old one when the car nears where it stops being useful, or every 3 minutes. */
-var zoom=Math.max(10,Math.min(16,+load('zoom2')||12)),cur=null,nxt=null,free=false,freeT,up=load('up')==='1',turn=0;
+var zoom=Math.max(10,Math.min(17,+load('zoom3')||14)),K=.55,cur=null,nxt=null,free=false,freeT,up=load('up')==='1',turn=0;
 function merc(lat,lon,z){var n=256*Math.pow(2,z),q=Math.sin(lat*Math.PI/180);return {x:(lon+180)/360*n,y:(.5-Math.log((1+q)/(1-q))/(4*Math.PI))*n}}
 function unmerc(x,y,z){var n=256*Math.pow(2,z);return {lat:Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI,lon:x/n*360-180}}
 function reach(){var m=$('map');return Math.min(m.clientWidth,m.clientHeight)*.25}
 /* Centre the map ahead of the car, so more of the road coming up is in view. */
-function centre(){if(manual||heading===null)return {lat:pos.lat,lon:pos.lon};var c=merc(pos.lat,pos.lon,zoom),h=heading*Math.PI/180,d=up?$('map').clientHeight*.22:reach();return unmerc(c.x+Math.sin(h)*d,c.y-Math.cos(h)*d,zoom)}
+function centre(){if(manual||heading===null)return {lat:pos.lat,lon:pos.lon};var c=merc(pos.lat,pos.lon,zoom),h=heading*Math.PI/180,M=$('map'),d=(up?M.clientHeight*.22:Math.min(M.clientWidth*.3/Math.max(.01,Math.abs(Math.sin(h))),M.clientHeight*.25/Math.max(.01,Math.abs(Math.cos(h)))))/K;return unmerc(c.x+Math.sin(h)*d,c.y-Math.cos(h)*d,zoom)}
 function facing(){return up&&!manual&&heading!==null}
 function clearMap(){[cur,nxt].forEach(function(m){if(m){clearTimeout(m.t);m.f.remove()}});cur=nxt=null;free=false;clearTimeout(freeT);shown=[];drawn='';heroAt=null;$('car').hidden=$('pins').hidden=$('zoom').hidden=$('recentre').hidden=true;$('wait').hidden=false}
 function fresh(){if(nxt){clearTimeout(nxt.t);nxt.f.remove()}var c=centre(),f=document.createElement('iframe'),m=nxt={f:f,lat:c.lat,lon:c.lon,z:zoom,at:Date.now(),up:facing()},M=$('map');
- if(m.up){m.s=Math.ceil(Math.hypot(M.clientWidth,M.clientHeight)+reach()*2.2);f.style.width=f.style.height=m.s+'px'}
+ if(m.up){m.s=Math.ceil((Math.hypot(M.clientWidth,M.clientHeight)+reach()*2.2)/K);f.style.width=f.style.height=m.s+'px'}else{f.style.width=M.clientWidth/K+'px';f.style.height=M.clientHeight/K+'px'}f.style.transform='scale('+K+')';
  f.title='Waze live map';f.className='next';f.src='https://embed.waze.com/iframe?zoom='+zoom+'&lat='+c.lat.toFixed(5)+'&lon='+c.lon.toFixed(5)+(manual?'&pin=1':'');
  f.onload=function(){clearTimeout(m.t);m.t=setTimeout(function(){swap(m)},cur?2500:0)};m.t=setTimeout(function(){if(nxt===m){f.remove();nxt=null}},25000);$('map').insertBefore(f,$('car'))}
 function swap(m){if(nxt!==m)return;nxt=null;var had=document.activeElement&&document.activeElement.tagName==='IFRAME';if(cur)cur.f.remove();cur=m;m.f.className='jump';$('wait').hidden=true;$('zoom').hidden=false;free=false;clearTimeout(freeT);$('recentre').hidden=true;if(had)window.focus();face();marker(true)}
 function marker(jump){var e=$('car');if(!cur||manual||free||!pos){e.hidden=true;pins(true);return}var a=merc(pos.lat,pos.lon,cur.z),b=merc(cur.lat,cur.lon,cur.z),m=$('map');
  jump=jump||e.hidden;e.className=cur.f.className=jump?'jump':'';e.hidden=false;var x=m.clientWidth/2,y=m.clientHeight*.72,dx=a.x-b.x,dy=a.y-b.y,h=heading===null?0:heading;
- if(cur.up){/* turn the map around the car, by the shorter way */turn+=((-h-turn)%360+540)%360-180;h=0;cur.f.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate('+turn.toFixed(1)+'deg) translate('+(-cur.s/2-dx).toFixed(1)+'px,'+(-cur.s/2-dy).toFixed(1)+'px)'}
- else{x+=dx;y=m.clientHeight/2+dy}
+ if(cur.up){/* turn the map around the car, by the shorter way */turn+=((-h-turn)%360+540)%360-180;h=0;cur.f.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate('+turn.toFixed(1)+'deg) scale('+K+') translate('+(-cur.s/2-dx).toFixed(1)+'px,'+(-cur.s/2-dy).toFixed(1)+'px)'}
+ else{x+=dx*K;y=m.clientHeight/2+dy*K}
  e.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
  e.innerHTML='<svg width="44" height="44" viewBox="0 0 44 44" style="transform:rotate('+Math.round(h)+'deg)">'+(heading===null?'<circle cx="22" cy="22" r="12" fill="#1a73e8" stroke="#fff" stroke-width="4"/>':'<path d="M22 4l14 34-14-8-14 8z" fill="#1a73e8" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>')+'</svg>';pins(jump);face()}
-/* Numbered camera pins, matching the pictures. One beyond the map sits at its edge, in the camera's direction. */
+/* Numbered camera pins, matching the pictures. Of those beyond the map only the next one shows, at the edge, in its direction. */
 function pins(jump){var P=$('pins');P.hidden=!cur||free||!pos||!shown.length;if(P.hidden)return;P.className=jump?'jump':'';var W=$('map').clientWidth,H=$('map').clientHeight,z=cur.z,o=cur.up?merc(pos.lat,pos.lon,z):merc(cur.lat,cur.lon,z),ox=W/2,oy=cur.up?H*.72:H/2,t=cur.up?turn*Math.PI/180:0;
- var me=merc(pos.lat,pos.lon,z);function put(m){var x=m.x-o.x,y=m.y-o.y;return {x:ox+x*Math.cos(t)-y*Math.sin(t),y:oy+x*Math.sin(t)+y*Math.cos(t)}}
- var c=put(me),L=108,R=W-30,Z=shown.map(function(x,i){return i}).filter(function(i){return shown[i].n}),T=30,B=H-30;c.x=Math.max(L,Math.min(R,c.x));c.y=Math.max(T,Math.min(B,c.y));
+ var me=merc(pos.lat,pos.lon,z);function put(m){var x=(m.x-o.x)*K,y=(m.y-o.y)*K;return {x:ox+x*Math.cos(t)-y*Math.sin(t),y:oy+x*Math.sin(t)+y*Math.cos(t)}}
+ var c=put(me),L=108,R=W-30,far=false,Z=shown.map(function(x,i){return i}).filter(function(i){if(!shown[i].n)return false;var a=put(merc(shown[i].c.lat,shown[i].c.lon,z));if(a.x>=0&&a.x<=W&&a.y>=0&&a.y<=H)return true;if(far)return false;return far=true}),T=30,B=H-30;c.x=Math.max(L,Math.min(R,c.x));c.y=Math.max(T,Math.min(B,c.y));
  var q=Z.map(function(i){var s=shown[i],a=put(merc(s.c.lat,s.c.lon,z)),off=a.x<0||a.x>W||a.y<0||a.y>H;
   if(off){var dx=a.x-c.x,dy=a.y-c.y,k=Math.min(dx>0?(R-c.x)/dx:dx<0?(L-c.x)/dx:9,dy>0?(B-c.y)/dy:dy<0?(T-c.y)/dy:9,1);a={x:c.x+dx*k,y:c.y+dy*k}}a.off=off;return a});
  /* Several cameras often share one pole: nudge pins apart so each can be tapped. */
@@ -168,9 +170,9 @@ function face(){var b=$('face');b.hidden=!!manual;b.className=up?'on':'';b.setAt
  b.innerHTML='<svg width="34" height="34" viewBox="0 0 34 34" style="transform:rotate('+(cur&&cur.up?turn:0).toFixed(0)+'deg)"><path d="M17 2l7 15H10z" fill="#e5534b"/><path d="M17 32l7-15H10z" fill="currentColor"/></svg>'+(up?'Travel up':'North up')}
 $('face').onclick=function(){up=!up;save('up',up?'1':'0');face();map(true)};
 function map(force){if(!pos)return;marker();if(!force&&(free||nxt))return;
- if(!force&&cur){var w=centre(),a=merc(w.lat,w.lon,cur.z),b=merc(cur.lat,cur.lon,cur.z);if(cur.up===facing()&&Math.hypot(a.x-b.x,a.y-b.y)<reach()*(cur.up?.6:.9)&&Date.now()-cur.at<180000)return}
+ if(!force&&cur){var w=centre(),a=merc(w.lat,w.lon,cur.z),b=merc(cur.lat,cur.lon,cur.z);if(cur.up===facing()&&Math.hypot(a.x-b.x,a.y-b.y)*K<reach()*(cur.up?.6:.9)&&Date.now()-cur.at<180000)return}
  fresh()}
-function setZoom(z){z=Math.max(10,Math.min(16,z));if(z===zoom)return;zoom=z;save('zoom2',z);map(true)}
+function setZoom(z){z=Math.max(10,Math.min(17,z));if(z===zoom)return;zoom=z;save('zoom3',z);map(true)}
 $('zin').onclick=function(){setZoom(zoom+1)};$('zout').onclick=function(){setZoom(zoom-1)};
 $('recentre').onclick=function(){map(true)};
 /* Touching the Waze map moves it by hand, so the marker would be wrong: hide it until the map is centred again. */
